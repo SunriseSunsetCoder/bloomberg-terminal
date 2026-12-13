@@ -5,7 +5,8 @@ pipeline/run_daily.py — JACK daily pipeline, PHASE 7: the orchestrator.
 
 Chains the proven stage scripts in order and STOPS at the first failure:
 
-    calendar guard -> tiingo_pull.py -> run_detector.py (--check-only, then real)
+    calendar guard -> tiingo_pull.py -> [tomtrack.py, silent, never fatal]
+                   -> run_detector.py (--check-only, then real)
                    -> ingest.py -> Telegram fire alert -> outcome replay
 
     python pipeline/run_daily.py                  # the nightly run
@@ -571,6 +572,32 @@ def stage_pull(tee: Tee, args, run_date: date) -> int:
         tee.line(f"failure rate {pct:.1f}% — within the {args.max_fail_pct:.1f}% floor.")
 
     return EXIT_OK
+
+
+def stage_tomtrack(tee: Tee, args) -> None:
+    """STAGE 1b — silent TOM-flows tracker (pipeline/tomtrack.py).
+
+    Records the parked TOM-flows short book on paper (spec: project doc
+    claude/tom-flows-tracker-spec.md). SILENT and NEVER FATAL by design: no
+    Telegram, no exit code, nothing that can stop the detector/ingest chain.
+    Whatever it does or fails to do is in this log and nowhere else. It runs
+    right after the pull so it never depends on the detector succeeding, and it
+    catches up on its own if a night is missed.
+    """
+    tee.rule("STAGE 1b — TOM TRACKER (silent)")
+    argv: List[str] = [str(PIPELINE_DIR / "tomtrack.py")]
+    if args.data_dir:
+        argv += ["--data-dir", str(args.data_dir)]
+    if args.date:
+        argv += ["--date", args.date]
+    if args.dry_run:
+        argv += ["--dry-run"]
+    try:
+        code, _ = run_stage(tee, "TOMTRACK", argv, code_map={}, generic_code=EXIT_OK)
+        if code != EXIT_OK:
+            tee.line(f"TOMTRACK returned {code} — ignored (silent stage).")
+    except Exception as exc:  # noqa: BLE001 — must never break the night
+        tee.line(f"TOMTRACK could not run: {type(exc).__name__}: {exc} — ignored (silent stage).")
 
 
 def stage_detect(tee: Tee, args) -> Tuple[int, Optional[Path]]:
@@ -1839,6 +1866,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         code = stage_pull(tee, args, run_date)
         if code != EXIT_OK:
             return code
+
+        stage_tomtrack(tee, args)
 
         code, watchlist = stage_detect(tee, args)
         if code != EXIT_OK:
