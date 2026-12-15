@@ -59,7 +59,7 @@ interface OpenPositionsResponse {
   error?: string;
 }
 
-const MODEL = "claude-sonnet-4-5";
+const MODEL = "claude-sonnet-5-5";
 const READ_BATCH = 10; // batch the LLM re-read if the book ever exceeds this
 
 // Current-price cache, per (ticker, ET day) — the latest EOD close is stable
@@ -143,7 +143,6 @@ async function runReReads(
       const c = await client.messages.create({
         model: MODEL,
         max_tokens: Math.min(8000, batch.length * 400 + 1000),
-        temperature: 0, // deterministic — same guarantee as the scan pipeline
         messages: [{ role: "user", content: prompt }],
       });
       const text = c.content

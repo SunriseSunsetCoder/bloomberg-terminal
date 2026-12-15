@@ -994,7 +994,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const model = "claude-sonnet-4-5";
+  const model = "claude-sonnet-5-5";
 
   if (!apiKey) {
     // best_effort with no key at all — never touch the Anthropic client.
@@ -1024,7 +1024,7 @@ export async function POST(req: NextRequest) {
   // Cap-harden (2026-07-20): budgets sized for the WORST case (verbose news →
   // long notes), batches shrunk, and every ceiling kept UNDER the ~16k
   // non-streaming line (Anthropic guidance: stream above ~16k or risk SDK HTTP
-  // timeouts — this path is deliberately non-streaming). sonnet-4-5's own output
+  // timeouts — this path is deliberately non-streaming). sonnet-5-5's own output
   // ceiling (~64k) is NOT the constraint; the per-batch max_tokens WE set is.
   const LIVE_TOKENS_PER_SETUP = 700; // full reasoning + JSON row + 14-col table row (worst case)
   const PENDING_TOKENS_PER_SETUP = 260; // compact but context-preserving
@@ -1061,7 +1061,6 @@ export async function POST(req: NextRequest) {
       const c = await client.messages.create({
         model,
         max_tokens: maxTokens,
-        temperature: 0, // reproducible validations (Bug B) — preserved
         messages: [{ role: "user", content: prompt }],
       });
       const text = c.content
