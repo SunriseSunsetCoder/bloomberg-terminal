@@ -238,7 +238,7 @@ async function main(): Promise<void> {
     timestamp: `${TODAY}T23:30:00.000Z`, inputRowCount: 3, totalFinalCount: 3,
     liveFinalCount: sectioned.live.length, pendingFinalCount: sectioned.pending.length,
     liveDroppedStale: 0, pendingDroppedStale: 0, liveDroppedOverCap: 0, pendingDroppedOverCap: 0,
-    tiingoAttempted: 0, tiingoSucceeded: 0, riskPerTrade: 2000, model: "claude-sonnet-4-5",
+    tiingoAttempted: 0, tiingoSucceeded: 0, riskPerTrade: 2000, model: "claude-sonnet-5-5",
     rawMarkdown: "graded", parseSuccess: true,
   });
   write.insertDecisions(

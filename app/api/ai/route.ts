@@ -118,10 +118,10 @@ Never provide investment advice or make specific trading recommendations.`;
 
     // Use the AI SDK to stream text with strict limits
     const result = streamText({
-      model: anthropic("claude-sonnet-4-5"),
+      model: anthropic("claude-sonnet-5-5"),
       messages: messagesWithSystem,
-      temperature: 0.7,
-      maxTokens: 500, // Strict token limit
+      // 4000 (was 500): on Sonnet 5.5 adaptive thinking shares this budget with the answer
+      maxTokens: 4000,
     });
 
    const response = result.toDataStreamResponse();

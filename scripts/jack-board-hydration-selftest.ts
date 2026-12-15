@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   const runId = write.insertValidationRun({
     timestamp: ts, inputRowCount: 2, totalFinalCount: 2, liveFinalCount: 0, pendingFinalCount: 2,
     liveDroppedStale: 0, pendingDroppedStale: 0, liveDroppedOverCap: 0, pendingDroppedOverCap: 0,
-    tiingoAttempted: 0, tiingoSucceeded: 0, riskPerTrade: 2000, model: "claude-sonnet-4-5",
+    tiingoAttempted: 0, tiingoSucceeded: 0, riskPerTrade: 2000, model: "claude-sonnet-5-5",
     rawMarkdown: "", parseSuccess: true,
   });
   write.insertDecisions([...sectioned.live, ...sectioned.pending].map((s) => ({

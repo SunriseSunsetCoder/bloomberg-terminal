@@ -89,8 +89,8 @@ Recommend the single best options strategy for this regime. Output JSON only.`;
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5",
-      max_tokens: 600,
+      model: "claude-sonnet-5-5",
+      max_tokens: 4000, // was 600: Sonnet 5.5 adaptive thinking shares this budget
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userMsg }],
     }),
@@ -102,7 +102,11 @@ Recommend the single best options strategy for this regime. Output JSON only.`;
   }
 
   const data = await res.json();
-  const text = data?.content?.[0]?.text;
+  // Sonnet 5.5 may put a `thinking` block first — read the text block, not content[0].
+  const text = (Array.isArray(data?.content) ? data.content : [])
+    .filter((b: { type?: string }) => b?.type === "text")
+    .map((b: { text?: string }) => b.text ?? "")
+    .join("\n") || undefined;
   if (typeof text !== "string") throw new Error("Anthropic returned no text content");
 
   // Strip any accidental markdown fences and parse
